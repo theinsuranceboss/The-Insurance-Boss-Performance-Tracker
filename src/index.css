@@ -1,0 +1,279 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 221 100% 31%;
+    /* #0033a0 */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 195 75% 59%;
+    /* #45bce5 */
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 195 75% 59%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221 100% 31%;
+
+    --radius: 0.5rem;
+
+    /* Status colors */
+    --status-elite: 46 95% 50%;
+    --status-strong: 46 80% 40%;
+    --status-warning: 38 95% 55%;
+    --status-danger: 0 72% 52%;
+    --status-info: 210 80% 55%;
+
+    /* Custom */
+    --surface-raised: 220 16% 13%;
+    --glow-yellow: 0 0% 0% / 0;
+
+    --sidebar-background: 220 18% 8%;
+    --sidebar-foreground: 210 20% 80%;
+    --sidebar-primary: 46 95% 50%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 220 14% 14%;
+    --sidebar-accent-foreground: 210 20% 80%;
+    --sidebar-border: 220 14% 18%;
+    --sidebar-ring: 46 95% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #fafafa;
+    background-image: url('/bg-mountain.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer utilities {
+  .status-elite {
+    @apply text-primary;
+  }
+
+  .status-strong {
+    color: hsl(var(--status-strong));
+  }
+
+  .status-warning {
+    @apply text-accent;
+  }
+
+  .status-danger {
+    @apply text-destructive;
+  }
+
+  .bg-status-elite {
+    @apply bg-primary/10 border-primary/30;
+  }
+
+  .bg-status-warning {
+    @apply bg-accent/10 border-accent/30;
+  }
+
+  .bg-status-danger {
+    @apply bg-destructive/10 border-destructive/30;
+  }
+
+  .glow-yellow {
+    box-shadow: 0 0 20px hsl(46 95% 50% / 0.15), 0 0 60px hsl(46 95% 50% / 0.05);
+  }
+
+  .glow-red {
+    box-shadow: 0 0 20px hsl(0 72% 52% / 0.15), 0 0 60px hsl(0 72% 52% / 0.05);
+  }
+
+  .text-gradient-yellow {
+    background: linear-gradient(135deg, hsl(46 95% 50%), hsl(46 80% 40%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .score-bar {
+    @apply h-2 rounded-full transition-all duration-500;
+  }
+}
+
+/* ── Animated Landing Page ── */
+@keyframes orb-float-1 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(60px, -80px) scale(1.15);
+  }
+
+  66% {
+    transform: translate(-40px, 60px) scale(0.9);
+  }
+}
+
+@keyframes orb-float-2 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(-90px, 50px) scale(1.2);
+  }
+
+  66% {
+    transform: translate(70px, -40px) scale(0.85);
+  }
+}
+
+@keyframes orb-float-3 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(50px, 80px) scale(1.1);
+  }
+}
+
+@keyframes shimmer-text {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes drift-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+
+  20% {
+    opacity: 0.6;
+  }
+
+  80% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1.2);
+  }
+}
+
+@keyframes fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-orb-1 {
+  animation: orb-float-1 12s ease-in-out infinite;
+}
+
+.animate-orb-2 {
+  animation: orb-float-2 15s ease-in-out infinite;
+}
+
+.animate-orb-3 {
+  animation: orb-float-3 9s ease-in-out infinite;
+}
+
+.animate-shimmer-text {
+  background: linear-gradient(90deg, #0033a0 0%, #45bce5 30%, #fff 50%, #45bce5 70%, #0033a0 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer-text 4s linear infinite;
+}
+
+.hero-section-anim {
+  animation: fade-slide-up 0.8s ease-out both;
+}
+
+.hero-section-anim-delay {
+  animation: fade-slide-up 0.8s ease-out 0.2s both;
+}
+
+.hero-section-anim-delay2 {
+  animation: fade-slide-up 0.8s ease-out 0.4s both;
+}
+
+/* ── Interaction Fixes ── */
+/* Ensure no invisible overlays from libraries or decorative elements block clicks */
+[data-radix-toast-viewport],
+[data-radix-popper-content-wrapper],
+[data-sonner-toaster],
+.toaster,
+.overlay-fixed,
+.bg-fixed-overlay {
+  pointer-events: none !important;
+}
+
+/* Ensure children like toasts, tooltips, or dropdowns can still be clicked */
+[data-radix-toast-viewport]>*,
+[data-radix-popper-content-wrapper]>*,
+[data-sonner-toaster]>*,
+.toaster>*,
+.overlay-fixed>*,
+.bg-fixed-overlay>* {
+  pointer-events: auto !important;
+}
+
+/* Fix any full-screen vignette/glow that might be blocking */
+body::before,
+body::after {
+  pointer-events: none !important;
+}
