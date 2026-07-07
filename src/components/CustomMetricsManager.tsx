@@ -28,6 +28,32 @@ export function CustomMetricsManager() {
     visibility: ["daily", "weekly", "monthly"] as ("daily" | "weekly" | "monthly")[]
   });
 
+  const baseMetricOptions = [
+    { name: "Items Sold", description: "Production items." },
+    { name: "Policies Bound", description: "Number of policies bound." },
+    { name: "Lines Quoted", description: "Total LOB count." },
+    { name: "Total Premium ($)", description: "New business premium." },
+    { name: "Quoted Households", description: "Households quoted today." },
+    { name: "Cancel Rewrite Policies", description: "Rewrites processed." },
+    { name: "Total Calls", description: "All calls made today." },
+    { name: "Talk Time", description: "Total minutes of talk time." },
+    { name: "Quotes", description: "Total quotes delivered today." },
+    { name: "Transfers", description: "Transfers received or made." },
+    { name: "Policy Reviews", description: "Full reviews completed." },
+    { name: "Customer Saves", description: "Saves processed." },
+    { name: "Renewal Reviews", description: "Renewal follow-ups." },
+    { name: "Pivots", description: "Referral success guide." },
+    { name: "Onboarding", description: "Onboarding calls/tasks." },
+    { name: "Emails Resolved", description: "Inbox management." },
+    { name: "Google Reviews", description: "Five star reviews obtained." },
+    { name: "Life Referrals", description: "L&R leads passed." },
+    { name: "Client Referrals", description: "Count of client referrals." },
+    { name: "Contacts Logged", description: "Matches eAgent interactions." },
+    { name: "Inbound Calls", description: "Handling incoming." },
+    { name: "Outbound Calls", description: "Manual outreach." },
+    { name: "Inbound Transfer", description: "Inbound transfers received." }
+  ];
+
   const categoriesOptions = [
     { id: "activity", label: "Activity" },
     { id: "conversion", label: "Conversion" },
@@ -132,6 +158,25 @@ export function CustomMetricsManager() {
           </CardHeader>
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label>Load from Existing Metric (Optional)</Label>
+                <Select onValueChange={(val) => {
+                  const opt = baseMetricOptions.find(o => o.name === val);
+                  if (opt) {
+                    setFormData(prev => ({ ...prev, name: opt.name, description: opt.description }));
+                  }
+                }}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a base metric to copy..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {baseMetricOptions.map(opt => (
+                      <SelectItem key={opt.name} value={opt.name}>{opt.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="name">Metric Name</Label>
                 <Input
