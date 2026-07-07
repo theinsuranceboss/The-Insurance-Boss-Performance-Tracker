@@ -53,6 +53,8 @@ const SERVICE_FIELDS: { key: keyof DailyMetrics; label: string; group: string }[
   { key: "customerSaves",     label: "Customer Saves",        group: "Service & Outreach" },
   { key: "renewalReviews",    label: "Renewal Reviews",       group: "Service & Outreach" },
   { key: "proactiveReferrals", label: "Proactive Referrals",  group: "Service & Outreach" },
+  { key: "pivots",             label: "Pivots",               group: "Call Metrics" },
+  { key: "onboarding",         label: "Onboarding",           group: "Call Metrics" },
   { key: "emailsResolved",    label: "Emails Resolved",       group: "Service & Outreach" },
   { key: "googleReviews",     label: "Google Reviews",        group: "Service & Outreach" },
   { key: "lifeReferrals",     label: "Life Referrals",        group: "Service & Outreach" },
@@ -68,7 +70,7 @@ const PROBATION_FIELDS: { key: keyof DailyMetrics; label: string; group: string 
   { key: "quotes",              label: "Quotes",                group: "Production" },
 ];
 
-function getFields(role: string) {
+export function getFields(role: string) {
   if (role === "probation") return PROBATION_FIELDS;
   return role === "sales" ? SALES_FIELDS : SERVICE_FIELDS;
 }
@@ -274,7 +276,7 @@ function AgentCurrentMetrics({ rep }: { rep: Rep }) {
   );
 }
 
-const ALL_FIELDS = [...new Map([...SALES_FIELDS, ...SERVICE_FIELDS, ...PROBATION_FIELDS].map(item => [item.key, item])).values()];
+export const ALL_FIELDS = [...new Map([...SALES_FIELDS, ...SERVICE_FIELDS, ...PROBATION_FIELDS].map(item => [item.key, item])).values()];
 
 // ─── Add Metric Panel ──────────────────────────────────────────────────────
 function AddMetricPanel({ rep, onClose }: { rep: Rep; onClose: () => void }) {

@@ -1,10 +1,14 @@
-import { Trophy, Medal } from "lucide-react";
+import { Trophy, Medal, Settings } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScoreGauge } from "./ScoreGauge";
 import type { RepPerformance } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { isDayGreen } from "@/lib/engine";
 import { useAppStore } from "@/lib/useAppStore";
+import { useState } from "react";
+import { LeaderboardConfig } from "./LeaderboardConfig";
+import { ALL_FIELDS } from "./AgentMetrics";
+import { Button } from "@/components/ui/button";
 
 interface LeaderboardProps {
   data: RepPerformance[];
@@ -14,6 +18,7 @@ interface LeaderboardProps {
 }
 
 export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = false }: LeaderboardProps) {
+  
   // Sort function
   const sortData = (list: RepPerformance[]) => {
     return [...list].sort((a, b) => {
@@ -66,13 +71,59 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
   };
 
   const renderAgentRow = (p: RepPerformance, i: number, role: string) => {
-    const leaderboardVisibility = useAppStore(state => state.leaderboardVisibility) || {
-      sales: ['dials', 'quotes', 'binds', 'premium'],
-      service: ['talkTime', 'dials', 'emailsResolved', 'referrals'],
-      probation: []
+    const savedVisibility = useAppStore(state => state.leaderboardVisibility);
+    const customMetrics = useAppStore(state => state.customMetrics) || [];
+
+    const fallbackVisibility = {
+      sales: ['allstatePoliciesBound', 'allstateLobQuoted', 'talkTimeMinutes', 'dials'],
+      service: ['talkTimeMinutes', 'dials', 'emailsResolved', 'pivots', 'onboarding'],
+      probation: ['talkTimeMinutes', 'dials', 'quotes', 'telemarketerTransfers']
     };
 
-    const visibleCols = leaderboardVisibility[role] || [];
+    // Keep the exact label overrides the user requested, plus the fallbackKey logic
+    const labelOverrides: Record<string, { label: string, fallbackKey?: string }> = {
+      'allstatePoliciesBound': { label: 'ITEMS' },
+      'allstateLobQuoted': { label: 'QUOTES' },
+      'talkTimeMinutes': { label: 'TALK TIME' },
+      'dials': { label: role === 'sales' ? 'DIALS' : 'TOTAL CALLS' },
+      'emailsResolved': { label: 'EMAILS/TEXTS' },
+      'proactiveReferrals': { label: 'REFERRALS' },
+      'pivots': { label: 'PIVOTS' },
+      'onboarding': { label: 'ONBOARDING' },
+      'quotes': { label: 'QUOTES' },
+      'telemarketerTransfers': { label: 'TRANSFERS' }
+    };
+
+    let visibleColKeys = savedVisibility?.[role] || fallbackVisibility[role as keyof typeof fallbackVisibility] || [];
+    
+    if (visibleColKeys.length === 0) {
+      visibleColKeys = fallbackVisibility[role as keyof typeof fallbackVisibility] || [];
+    }
+
+    let visibleCols = visibleColKeys.map((colKey: string) => {
+       const override = labelOverrides[colKey];
+       if (override) {
+         return { key: colKey as keyof RepPerformance['today'], label: override.label, fallbackKey: override.fallbackKey };
+       }
+       // If no override, try ALL_FIELDS
+       const field = ALL_FIELDS.find(f => f.key === colKey);
+       if (field) return { key: colKey as keyof RepPerformance['today'], label: field.label.toUpperCase() };
+       return { key: colKey as keyof RepPerformance['today'], label: colKey.toUpperCase() };
+    });
+
+    // Automatically append any active custom metrics for this role
+    const activeCustomForRole = customMetrics.filter(c => c.role === role && !c.isDeleted);
+    activeCustomForRole.forEach(cm => {
+      // Avoid duplicates case-insensitively
+      const cmNameLower = cm.name.toLowerCase().trim();
+      if (!visibleCols.some(col => 
+        (col.fallbackKey && col.fallbackKey.toLowerCase() === cmNameLower) || 
+        String(col.key).toLowerCase() === cmNameLower ||
+        col.label.toLowerCase() === cmNameLower
+      )) {
+        visibleCols.push({ key: cm.name as keyof RepPerformance['today'], label: cm.name.toUpperCase() });
+      }
+    });
 
     return (
       <div
@@ -95,61 +146,46 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
           </div>
         </div>
 
-        <div className="flex-1 flex justify-end items-center gap-6 pr-6">
-          {visibleCols.includes('binds') && (
-            <div className="text-right">
-              <p className="text-sm font-mono font-bold text-green-600">{p.today.binds || 0}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Items</p>
-            </div>
-          )}
-          {visibleCols.includes('quotes') && (
-            <div className="text-right hidden sm:block">
-              <p className="text-sm font-mono font-bold text-blue-600">{p.today.quotes || 0}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Quotes</p>
-            </div>
-          )}
-          {visibleCols.includes('talkTime') && (
-            <div className="text-right hidden md:block">
-              <p className="text-sm font-mono font-bold text-blue-600">{p.today.talkTimeMinutes || 0}m</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Talk Time</p>
-            </div>
-          )}
-          {visibleCols.includes('dials') && (
-            <div className="text-right hidden sm:block">
-              <p className="text-sm font-mono font-bold text-[#113fa4]">{p.today.dials || 0}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">
-                {role === 'sales' ? "Dials" : "Total Calls"}
-              </p>
-            </div>
-          )}
-          {visibleCols.includes('emailsResolved') && (
-            <div className="text-right hidden md:block">
-              <p className="text-sm font-mono font-bold text-purple-600">{p.today.emailsResolved || 0}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Emails/Texts</p>
-            </div>
-          )}
-          {visibleCols.includes('referrals') && (
-            <div className="text-right">
-              <p className="text-sm font-mono font-bold text-green-600">{p.today.proactiveReferrals || 0}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Pivots</p>
-            </div>
-          )}
-          {visibleCols.includes('policyReviews') && (
-            <div className="text-right hidden md:block">
-              <p className="text-sm font-mono font-bold text-orange-600">{p.today.policyReviews || 0}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Policy Reviews</p>
-            </div>
-          )}
-          {visibleCols.includes('premium') && (
-            <div className="text-right w-20">
-              <p className="text-sm font-mono font-bold text-primary">${p.today.premium.toLocaleString()}</p>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">Premium</p>
-            </div>
-          )}
+        <div className="flex-1 flex justify-end items-center gap-6 pr-6 overflow-x-auto">
+          {visibleCols.map(({ key: col, label, fallbackKey }) => {
+            let val = Number(p.today[col as keyof typeof p.today]) || 0;
+            
+            // Try case-insensitive fallback mapping
+            if (!val && fallbackKey) {
+              const matchKey = Object.keys(p.today).find(k => k.toLowerCase().trim() === fallbackKey.toLowerCase());
+              if (matchKey) {
+                val = Number(p.today[matchKey as keyof typeof p.today]) || 0;
+              }
+            }
+            
+            // Special formatting
+            const isMoney = String(col).toLowerCase().includes('premium');
+            const isTime = String(col).toLowerCase().includes('time');
+            
+            let displayVal = val;
+            if (isMoney) displayVal = `$${Number(val).toLocaleString()}`;
+            else if (isTime) displayVal = `${val}m`;
+            
+            let colorClass = "text-muted-foreground";
+            if (isMoney) colorClass = "text-primary";
+            else if (isTime) colorClass = "text-blue-600";
+            else if (['quotes', 'binds', 'allstatePoliciesBound', 'allstateLobQuoted'].includes(String(col))) colorClass = "text-green-600";
+            else if (['dials', 'ricochetCalls', 'ringCentralCalls'].includes(String(col))) colorClass = "text-[#113fa4]";
+            else if (['proactiveReferrals', 'emailsResolved', 'onboarding', 'pivots'].includes(String(col))) colorClass = "text-purple-600";
+
+            return (
+              <div key={String(col)} className="text-right min-w-[60px]">
+                <p className={`text-sm font-mono font-bold ${colorClass}`}>{displayVal}</p>
+                <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-extrabold">{label}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     );
   };
+
+
 
   if (categorized) {
     const salesAgents = sortData(data.filter(p => p.rep.role === "sales"));
@@ -160,7 +196,7 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
       <div className="space-y-6">
         {/* Sales Section */}
         <Card className="border border-border shadow-sm">
-          <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b">
+          <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-md font-bold text-primary">
               <Trophy className="w-5 h-5 text-yellow-500" />
               Sales Agents
@@ -179,7 +215,7 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
 
         {/* CX-Pro Section */}
         <Card className="border border-border shadow-sm">
-          <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b">
+          <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-md font-bold text-emerald-600">
               <Trophy className="w-5 h-5 text-emerald-500" />
               CX-Pro Agents
@@ -198,7 +234,7 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
 
         {/* Training Section */}
         <Card className="border border-border shadow-sm">
-          <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b">
+          <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-md font-bold text-indigo-600">
               <Trophy className="w-5 h-5 text-indigo-500" />
               Training Agents
@@ -224,7 +260,7 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
 
   return (
     <Card>
-      <CardHeader className="pb-3 px-6 bg-muted/20">
+      <CardHeader className="pb-3 px-6 bg-muted/20 flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-lg">
           <Trophy className="w-5 h-5 text-accent" />
           {isServiceView ? "CX-Pro Leaderboard" : "Agents Leaderboard"}

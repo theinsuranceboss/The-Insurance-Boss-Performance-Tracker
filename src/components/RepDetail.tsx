@@ -594,6 +594,8 @@ export function RepDetail({
     if (!isBaseDisabled("policyReviews") && getSection("policyReviews") === "main") heroKPIs.push({ label: "Policy Reviews", value: displayMetrics.policyReviews || 0, icon: <FileText className="w-5 h-5" />, target: benchmarks.service.policyReviews * multiplier });
     if (!isBaseDisabled("allstateItemsSold") && getSection("allstateItemsSold") === "main") heroKPIs.push({ label: "Items Sold", value: displayMetrics.allstateItemsSold || 0, icon: <ShieldCheck className="w-5 h-5" /> });
     // Row 3
+    if (!isBaseDisabled("pivots") && getSection("pivots") === "main") heroKPIs.push({ label: "Pivots", value: displayMetrics.pivots || 0, icon: <HeartHandshake className="w-5 h-5" />, target: (benchmarks.service.pivots ?? 2) * multiplier });
+    if (!isBaseDisabled("onboarding") && getSection("onboarding") === "main") heroKPIs.push({ label: "Onboarding", value: displayMetrics.onboarding || 0, icon: <Users className="w-5 h-5" />, target: (benchmarks.service.onboarding ?? 5) * multiplier });
     if (!isBaseDisabled("customerSaves") && getSection("customerSaves") === "main") heroKPIs.push({ label: "Customers Saved", value: displayMetrics.customerSaves || 0, icon: <Heart className="w-5 h-5" /> });
     if (!isBaseDisabled("cancelRewritePolicies") && getSection("cancelRewritePolicies") === "main") heroKPIs.push({ label: "Cancel Rewrite Policies", value: displayMetrics.cancelRewritePolicies || 0, icon: <RefreshCw className="w-5 h-5" /> });
     if (!isBaseDisabled("googleReviews") && getSection("googleReviews") === "main") heroKPIs.push({ label: "Google Reviews", value: displayMetrics.googleReviews || 0, icon: <Star className="w-5 h-5" /> });
@@ -1019,12 +1021,10 @@ export function RepDetail({
                 </h3>
                   <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                     {[
-                      { label: "Pivots", key: "proactiveReferrals", icon: <HeartHandshake />, goal: 3 },
                       { label: "Customer Saves", key: "customerSaves", icon: <ShieldCheck />, goal: 5 },
                       { label: "Renewal Reviews", key: "renewalReviews", icon: <RefreshCw />, goal: 2 },
                       { label: "Google Reviews", key: "googleReviews", icon: <Star /> },
                       { label: "Life Referrals", key: "lifeReferrals", icon: <Heart /> },
-                      { label: "Onboarding", key: "onboarding", icon: <Users /> },
                       { label: "Cancel Rewrites", key: "cancelRewritePolicies", icon: <RefreshCw className="text-rose-500" /> },
                     ].map((m) => (
                       <KPICard

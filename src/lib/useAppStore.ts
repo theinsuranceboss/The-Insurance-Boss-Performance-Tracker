@@ -113,7 +113,7 @@ export interface AppSettingsState {
 
   // Leaderboard Column Visibility
   leaderboardVisibility: Record<string, string[]>;
-  updateLeaderboardVisibility: (category: string, columns: string[]) => void;
+  updateLeaderboardVisibility: (role: string, cols: string[]) => void;
 
   // Log Customer Menu Config
   logCustomerConfig: LogCustomerConfig;
@@ -309,24 +309,24 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
       }),
       benchmarks: DEFAULT_BENCHMARKS,
       updateBenchmarks: (benchmarks) => set({ benchmarks }),
-      leaderboardVisibility: {
-        sales: ['binds', 'quotes', 'talkTime', 'dials'],
-        service: ['talkTime', 'dials', 'emailsResolved', 'referrals'],
-        probation: ['talkTime', 'dials', 'quotes', 'transfers']
-      },
-      updateLeaderboardVisibility: (category, columns) => set((state) => {
-        const updated = {
-          ...state.leaderboardVisibility,
-          [category]: columns
-        };
-        supabaseService.saveMetric({
-          repId: 'system',
-          date: 'global',
-          type: 'Leaderboard Column Visibility',
-          data: updated as any
-        });
-        return { leaderboardVisibility: updated };
-      }),
+      leaderboardVisibility: {},
+      updateLeaderboardVisibility: (role, cols) =>
+        set((state) => {
+          const newVisibility = {
+            ...state.leaderboardVisibility,
+            [role]: cols
+          };
+          
+          // Sync to Supabase for global persistence
+          supabaseService.saveMetric({
+            repId: 'admin',
+            date: 'global',
+            type: 'System Config',
+            data: { leaderboardVisibility: newVisibility }
+          }).catch(err => console.error("Failed to save System Config to Supabase", err));
+
+          return { leaderboardVisibility: newVisibility };
+        }),
       logCustomerConfig: {
         leadSources: ["Avenge Digital", "Call In", "Client Referral", "Connect Auto/Home", "Cross Sell", "Everquote Auto/Home", "Facebook", "Google Search", "Mailer", "NCC Auto/Home", "Referral at Service", "Rewrite", "SF Auto/Home", "Website", "Winback", "Media Alpha", "Quin Street", "referral at service inbound", "referral at service outbound"],
         dispositionTypes: ["Presented Outcome", "Not Presented Outcome", "FU Sold"],
@@ -1327,30 +1327,32 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
           const fetchedCustomMetrics: CustomMetric[] = [];
           let fetchedBaseSections: Record<string, string> | null = null;
           let fetchedBaseVisibility: Record<string, ("daily" | "weekly" | "monthly")[]> | null = null;
-          let fetchedLeaderboardVisibility: Record<string, string[]> | null = null;
+          let fetchedVisibility: Record<string, string[]> | null = null;
 
-          for (const row of rows) {
+          rows.forEach((row: any) => {
             // Handle Global Settings
             if (row.repId === 'system' && row.date === 'global') {
               if (row.type === 'Base Metric Sections') fetchedBaseSections = row.data as any;
               else if (row.type === 'Base Metric Visibility') fetchedBaseVisibility = row.data as any;
-              else if (row.type === 'Leaderboard Column Visibility') fetchedLeaderboardVisibility = row.data as any;
+              else if (row.type === 'Leaderboard Column Visibility') fetchedVisibility = row.data as any;
               else if (row.type?.startsWith('Custom Metric Definition:')) {
                 if (row.data && row.data.id && row.data.name) fetchedCustomMetrics.push(row.data as CustomMetric);
               }
-              continue;
+            } else if (row.type === 'System Config' && row.repId === 'admin') {
+              if (row.data && row.data.leaderboardVisibility) {
+                fetchedVisibility = row.data.leaderboardVisibility;
+              }
             }
 
             // Handle Custom Metric Definitions (legacy fallback)
             if (row.type?.startsWith('Custom Metric Definition:')) {
               if (row.data && row.data.id && row.data.name) fetchedCustomMetrics.push(row.data as CustomMetric);
-              continue;
             }
 
             // Only process Daily Accountability rows for accountabilityLog hydration
-            if (row.type !== 'Daily Accountability') continue;
+            if (row.type !== 'Daily Accountability') return;
             const repId = String(row.repId);
-            if (!repId) continue;
+            if (!repId) return;
 
             // Build a DailyMetrics object from the flat row
             const entry: DailyMetrics = {
@@ -1386,6 +1388,8 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
               splQuoted: Number(row.splQuoted) || 0,
               splItems: Number(row.splItems) || 0,
               proactiveReferrals: Number(row.proactiveReferrals) || 0,
+              pivots: Number(row.pivots) || 0,
+              onboarding: Number(row.onboarding) || 0,
               customerSaves: Number(row.customerSaves) || 0,
               policyReviews: Number(row.policyReviews) || 0,
               renewalReviews: Number(row.renewalReviews) || 0,
@@ -1423,7 +1427,7 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
             } else {
               newLog[repId].push(entry);
             }
-          }
+          });
 
           if (fetchedCustomMetrics.length > 0) {
             const uniqueCustomMetricsMap = new Map<string, CustomMetric>();
@@ -1441,10 +1445,6 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
 
           if (fetchedBaseVisibility) {
             set({ baseMetricsVisibility: fetchedBaseVisibility });
-          }
-
-          if (fetchedLeaderboardVisibility) {
-            set({ leaderboardVisibility: fetchedLeaderboardVisibility });
           }
 
           // Merge with existing local log (newer entry wins by submittedAt)
@@ -1474,7 +1474,11 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
             mergedLog[repId] = merged;
           }
 
-          set({ accountabilityLog: mergedLog });
+          if (fetchedVisibility) {
+            set({ accountabilityLog: mergedLog, leaderboardVisibility: fetchedVisibility });
+          } else {
+            set({ accountabilityLog: mergedLog });
+          }
         } catch (err) {
           console.error('Error fetching metrics from Supabase:', err);
         } finally {
@@ -1648,7 +1652,11 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
         const metricsChannel = supabaseService.subscribeToMetrics((payload) => {
           if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
             const row = payload.new;
-            if (row.type === 'Daily Accountability') {
+            if (row.type === 'System Config' && row.rep_id === 'admin') {
+              if (row.data && row.data.leaderboardVisibility) {
+                set({ leaderboardVisibility: row.data.leaderboardVisibility });
+              }
+            } else if (row.type === 'Daily Accountability') {
               const repId = String(row.rep_id);
               const data = row.data;
               const entry: DailyMetrics = {

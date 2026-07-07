@@ -518,11 +518,12 @@ export default function Index() {
               <TabsTrigger value="agents">Agents</TabsTrigger>
               <TabsTrigger value="agents-metrics">Agents Metrics</TabsTrigger>
               <TabsTrigger value="targets">KPIs</TabsTrigger>
-              <TabsTrigger value="leaderboard-config">Agents Performance Leaderboard</TabsTrigger>
+
               <TabsTrigger value="new-metrics">New Metrics</TabsTrigger>
               <TabsTrigger value="current-metrics">Current Active Custom Metrics</TabsTrigger>
               <TabsTrigger value="recycle">Recycle Bin</TabsTrigger>
               <TabsTrigger value="log-menu">Log Customer Menu</TabsTrigger>
+              <TabsTrigger value="leaderboard-config">Leaderboard Metrics</TabsTrigger>
             </TabsList>
 
             <TabsContent value="profile">
@@ -541,9 +542,6 @@ export default function Index() {
               <BenchmarkSettings />
             </TabsContent>
 
-            <TabsContent value="leaderboard-config" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <LeaderboardConfig />
-            </TabsContent>
 
             <TabsContent value="new-metrics" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
               <CustomMetricsManager />
@@ -559,6 +557,10 @@ export default function Index() {
 
             <TabsContent value="log-menu">
               <LogCustomerMenuAdmin />
+            </TabsContent>
+            
+            <TabsContent value="leaderboard-config" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <LeaderboardConfig />
             </TabsContent>
           </Tabs>
         </TabsContent>

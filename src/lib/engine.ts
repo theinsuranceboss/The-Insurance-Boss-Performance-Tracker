@@ -15,9 +15,9 @@ export function calculateKPIs(m: DailyMetrics): KPIs {
 // --- Benchmarks by role ---
 export const DEFAULT_BENCHMARKS: Record<RepRole, RoleBenchmarks> = {
   sales: { dials: 150, contacts: 25, quotes: 8, binds: 2, premium: 2500, talkTime: 210 },
-  service: { dials: 30, contacts: 20, quotes: 1, binds: 1, premium: 1500, talkTime: 210, referrals: 2, emailsResolved: 10, policyReviews: 1 },
+  service: { dials: 30, contacts: 20, quotes: 1, binds: 1, premium: 1500, talkTime: 210, referrals: 2, emailsResolved: 10, policyReviews: 1, onboarding: 5, pivots: 2 },
   telemarketer: { dials: 180, contacts: 35, quotes: 0, binds: 0, premium: 0, talkTime: 120 },
-  probation: { dials: 30, contacts: 20, quotes: 1, binds: 1, premium: 1500, talkTime: 210, referrals: 2, emailsResolved: 10, policyReviews: 1 }
+  probation: { dials: 30, contacts: 20, quotes: 1, binds: 1, premium: 1500, talkTime: 210, referrals: 2, emailsResolved: 10, policyReviews: 1, onboarding: 5, pivots: 2 }
 };
 
 // --- Scoring Algorithm ---
@@ -42,6 +42,8 @@ export function calculateScore(
     referrals: (bBase.referrals ?? 0) * multiplier,
     emailsResolved: (bBase.emailsResolved ?? 0) * multiplier,
     policyReviews: (bBase.policyReviews ?? 0) * multiplier,
+    onboarding: (bBase.onboarding ?? 0) * multiplier,
+    pivots: (bBase.pivots ?? 0) * multiplier,
   };
 
   // Filter custom metrics for this role
@@ -200,6 +202,8 @@ export function calculateMultiPath(m: DailyMetrics, role: RepRole, customBenchma
     talkTime: bBase.talkTime * multiplier,
     referrals: (bBase.referrals ?? 0) * multiplier,
     policyReviews: (bBase.policyReviews ?? 0) * multiplier,
+    onboarding: (bBase.onboarding ?? 0) * multiplier,
+    pivots: (bBase.pivots ?? 0) * multiplier,
   };
   const items = m.allstateItemsSold ?? 0;
   const linesQuoted = (m.allstateLobQuoted ?? 0) + (m.ivantageLinesQuoted ?? 0);
@@ -325,6 +329,8 @@ export function aggregateMetrics(metrics: DailyMetrics[], customMetrics: CustomM
     allstateLobQuoted: 0,
     ivantageLinesQuoted: 0,
     proactiveReferrals: 0,
+    pivots: 0,
+    onboarding: 0,
     customerSaves: 0,
     policyReviews: 0,
     renewalReviews: 0,
@@ -363,6 +369,8 @@ export function aggregateMetrics(metrics: DailyMetrics[], customMetrics: CustomM
     allstateLobQuoted: acc.allstateLobQuoted + (m.allstateLobQuoted || 0),
     ivantageLinesQuoted: acc.ivantageLinesQuoted + (m.ivantageLinesQuoted || 0),
     proactiveReferrals: acc.proactiveReferrals + (m.proactiveReferrals || 0),
+    pivots: (acc.pivots || 0) + (m.pivots || 0),
+    onboarding: (acc.onboarding || 0) + (m.onboarding || 0),
     customerSaves: acc.customerSaves + (m.customerSaves || 0),
     policyReviews: acc.policyReviews + (m.policyReviews || 0),
     renewalReviews: acc.renewalReviews + (m.renewalReviews || 0),

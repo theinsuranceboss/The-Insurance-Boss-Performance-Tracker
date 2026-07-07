@@ -46,6 +46,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
     allstatePoliciesBound: 0,
     premium: 0,
     proactiveReferrals: 0,
+    pivots: 0,
     customerSaves: 0,
     policyReviews: 0,
     renewalReviews: 0,
@@ -115,6 +116,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
         allstatePoliciesBound: Number(entry.allstatePoliciesBound) || 0,
         premium: Number(entry.premium) || 0,
         proactiveReferrals: Number(entry.proactiveReferrals) || 0,
+        pivots: Number(entry.pivots) || 0,
         customerSaves: Number(entry.customerSaves) || 0,
         policyReviews: Number(entry.policyReviews) || 0,
         renewalReviews: Number(entry.renewalReviews) || 0,
@@ -146,7 +148,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
         firstCallTime: "", lastCallTime: "", ricochetCalls: 0, ringCentralCalls: 0,
         ricochetTalkTime: 0, ringCentralTalkTime: 0, contacts: 0, telemarketerTransfers: 0,
         quotedHouseholds: 0, allstateLobQuoted: 0, ivantageLinesQuoted: 0, allstateItemsSold: 0,
-        allstatePoliciesBound: 0, premium: 0, proactiveReferrals: 0, customerSaves: 0,
+        allstatePoliciesBound: 0, premium: 0, proactiveReferrals: 0, pivots: 0, customerSaves: 0,
         policyReviews: 0, renewalReviews: 0, inboundCalls: 0, outboundCalls: 0,
         emailsResolved: 0, googleReviews: 0, lifeReferrals: 0, allstateQuotedHHs: 0,
         serviceTime: "0-30" as "0-30" | "31-60" | "60+", daysHighlights: "",
@@ -226,9 +228,11 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
       serviceTime: values.serviceTime as any,
       daysHighlights: values.daysHighlights,
       proactiveReferrals: Number(values.proactiveReferrals) || 0,
+      pivots: Number(values.pivots) || 0,
       customerSaves: Number(values.customerSaves) || 0,
       policyReviews: Number(values.policyReviews) || 0,
       renewalReviews: Number(values.renewalReviews) || 0,
+      onboarding: Number(values.onboarding) || 0,
       inboundCalls: Number(values.inboundCalls) || 0,
       outboundCalls: Number(values.outboundCalls) || 0,
       emailsResolved: Number(values.emailsResolved) || 0,
@@ -294,6 +298,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
       serviceTime: values.serviceTime as any,
       daysHighlights: values.daysHighlights,
       proactiveReferrals: Number(values.proactiveReferrals) || 0,
+      pivots: Number(values.pivots) || 0,
       customerSaves: Number(values.customerSaves) || 0,
       policyReviews: Number(values.policyReviews) || 0,
       renewalReviews: Number(values.renewalReviews) || 0,
@@ -495,6 +500,8 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
                 <>
                   {numField("Inbound Calls", "Handling incoming.", "inboundCalls")}
                   {numField("Outbound Calls", "Manual outreach.", "outboundCalls")}
+                  {numField("Pivots", "Referral success guide.", "pivots")}
+                  {numField("Onboarding", "Onboarding calls/tasks.", "onboarding")}
                 </>
               )}
 
@@ -609,9 +616,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
                 {numField("Customer Saves", "Saves processed.", "customerSaves")}
 
                 {numField("Renewal Reviews", "Renewal follow-ups.", "renewalReviews")}
-                {numField("Pivots", "Referral success guide.", "proactiveReferrals")}
-                {numField("Onboarding", "Onboarding calls/tasks.", "onboarding")}
-
+                
                 {numField("Emails Resolved", "Inbox management.", "emailsResolved")}
                 {numField("Google Reviews", "Five star reviews.", "googleReviews")}
 

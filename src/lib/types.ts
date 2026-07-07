@@ -26,6 +26,7 @@ export interface RoleBenchmarks {
   emailsResolved?: number;
   policyReviews?: number;
   onboarding?: number;
+  pivots?: number;
 }
 
 export type GlobalBenchmarks = Record<RepRole, RoleBenchmarks>;
@@ -91,10 +92,12 @@ export interface DailyMetrics {
 
   // Service Score fields (Path C)
   proactiveReferrals?: number;
+  pivots?: number;
   customerSaves?: number;
   policyReviews?: number;
   renewalReviews?: number;
   onboarding?: number;
+  pivots?: number;
 
   // Additional fields from User Screenshots
   inboundCalls?: number;

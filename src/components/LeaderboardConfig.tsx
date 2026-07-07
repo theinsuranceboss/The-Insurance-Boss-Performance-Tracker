@@ -5,16 +5,23 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { LayoutGrid, Save, Users } from "lucide-react";
+import { getFields, ALL_FIELDS } from "@/components/AgentMetrics";
 
 export function LeaderboardConfig() {
-  const leaderboardVisibility = useAppStore((state) => state.leaderboardVisibility) || {
-    sales: ['binds', 'quotes', 'talkTime', 'dials'],
-    service: ['talkTime', 'dials', 'emailsResolved', 'referrals'],
-    probation: []
+  const savedVisibility = useAppStore((state) => state.leaderboardVisibility);
+  const fallbackVisibility = {
+    sales: ['allstatePoliciesBound', 'allstateLobQuoted', 'talkTimeMinutes', 'dials'],
+    service: ['talkTimeMinutes', 'dials', 'emailsResolved', 'pivots', 'onboarding'],
+    probation: ['talkTimeMinutes', 'dials', 'quotes', 'telemarketerTransfers']
   };
+  const leaderboardVisibility = { ...fallbackVisibility, ...(savedVisibility || {}) };
   const updateLeaderboardVisibility = useAppStore((state) => state.updateLeaderboardVisibility);
-
-  const [draft, setDraft] = useState(JSON.parse(JSON.stringify(leaderboardVisibility)));
+  const disabledBaseMetrics = useAppStore((state) => state.disabledBaseMetrics) || [];
+  const customMetrics = useAppStore((state) => state.customMetrics) || [];
+  
+  const [draft, setDraft] = useState(() => {
+    return JSON.parse(JSON.stringify(leaderboardVisibility));
+  });
 
   const handleToggle = (category: string, col: string) => {
     setDraft((prev: any) => {
@@ -36,37 +43,6 @@ export function LeaderboardConfig() {
     toast.success("Leaderboard column visibility updated successfully!");
   };
 
-  const salesOptions = [
-    { id: "dials", label: "Dials" },
-    { id: "talkTime", label: "Talk Time" },
-    { id: "contacts", label: "Contacts" },
-    { id: "quotes", label: "Quotes" },
-    { id: "binds", label: "Items" },
-    { id: "premium", label: "Premium ($)" }
-  ];
-
-  const serviceOptions = [
-    { id: "dials", label: "Total Calls" },
-    { id: "talkTime", label: "Talk Time" },
-    { id: "referrals", label: "Pivots" },
-    { id: "emailsResolved", label: "Emails/Texts" },
-    { id: "policyReviews", label: "Policy Reviews" },
-    { id: "premium", label: "Premium ($)" }
-  ];
-
-  const probationOptions = [
-    { id: "dials", label: "Dials / Calls" },
-    { id: "talkTime", label: "Talk Time" },
-    { id: "contacts", label: "Contacts" },
-    { id: "quotes", label: "Quotes" },
-    { id: "binds", label: "Items" },
-    { id: "referrals", label: "Pivots" },
-    { id: "emailsResolved", label: "Emails/Texts" },
-    { id: "policyReviews", label: "Policy Reviews" },
-    { id: "premium", label: "Premium ($)" },
-    { id: "transfers", label: "Transfers" }
-  ];
-
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
@@ -85,92 +61,59 @@ export function LeaderboardConfig() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
-        {/* Sales Config */}
-        <Card className="border border-border shadow-sm">
-          <CardHeader className="bg-primary/5 border-b py-4">
-            <CardTitle className="text-base font-bold flex items-center gap-2 text-primary">
-              <Users className="w-4 h-4 text-primary" /> Sales Agents Columns
-            </CardTitle>
-            <CardDescription>Select columns for Sales leaderboard</CardDescription>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="space-y-3">
-              {salesOptions.map((opt) => (
-                <div key={opt.id} className="flex items-center space-x-3 py-1">
-                  <Checkbox
-                    id={`sales-${opt.id}`}
-                    checked={(draft.sales || []).includes(opt.id)}
-                    onCheckedChange={() => handleToggle("sales", opt.id)}
-                  />
-                  <label
-                    htmlFor={`sales-${opt.id}`}
-                    className="text-sm font-semibold text-foreground cursor-pointer select-none"
-                  >
-                    {opt.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        {[
+          { role: "sales", title: "Sales Agents", color: "primary", icon: Users, bg: "primary/5" },
+          { role: "service", title: "CX-Pro Agents", color: "emerald-600", icon: Users, bg: "emerald-50/50" },
+          { role: "probation", title: "Training Agents", color: "indigo-600", icon: Users, bg: "indigo-50/50" }
+        ].map(group => {
+          try {
+            // Build options based on active metrics for this role
+            const safeDisabled = Array.isArray(disabledBaseMetrics) ? disabledBaseMetrics : [];
+            const isBaseDisabled = (id: string) => safeDisabled.includes(`${group.role}-${id}`);
+            const rawFields = getFields(group.role as any) || [];
+            const nativeFields = rawFields.filter(f => f && f.key && !isBaseDisabled(String(f.key)));
+            
+            const safeCustom = Array.isArray(customMetrics) ? customMetrics : [];
+            const roleCustomMetrics = safeCustom.filter(c => c && c.role === group.role && !c.isDeleted).map(c => ({ key: c.name, label: c.name }));
+            
+            const options = [...nativeFields, ...roleCustomMetrics];
+            const Icon = group.icon;
 
-        {/* CX-Pro Config */}
-        <Card className="border border-border shadow-sm">
-          <CardHeader className="bg-emerald-50/50 border-b py-4">
-            <CardTitle className="text-base font-bold flex items-center gap-2 text-emerald-600">
-              <Users className="w-4 h-4 text-emerald-500" /> CX-Pro Agents Columns
-            </CardTitle>
-            <CardDescription>Select columns for CX-Pro leaderboard</CardDescription>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="space-y-3">
-              {serviceOptions.map((opt) => (
-                <div key={opt.id} className="flex items-center space-x-3 py-1">
-                  <Checkbox
-                    id={`service-${opt.id}`}
-                    checked={(draft.service || []).includes(opt.id)}
-                    onCheckedChange={() => handleToggle("service", opt.id)}
-                  />
-                  <label
-                    htmlFor={`service-${opt.id}`}
-                    className="text-sm font-semibold text-foreground cursor-pointer select-none"
-                  >
-                    {opt.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Training Config */}
-        <Card className="border border-border shadow-sm">
-          <CardHeader className="bg-indigo-50/50 border-b py-4">
-            <CardTitle className="text-base font-bold flex items-center gap-2 text-indigo-600">
-              <Users className="w-4 h-4 text-indigo-500" /> Training Agents Columns
-            </CardTitle>
-            <CardDescription>Select columns for Training leaderboard</CardDescription>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="space-y-3">
-              {probationOptions.map((opt) => (
-                <div key={opt.id} className="flex items-center space-x-3 py-1">
-                  <Checkbox
-                    id={`probation-${opt.id}`}
-                    checked={(draft.probation || []).includes(opt.id)}
-                    onCheckedChange={() => handleToggle("probation", opt.id)}
-                  />
-                  <label
-                    htmlFor={`probation-${opt.id}`}
-                    className="text-sm font-semibold text-foreground cursor-pointer select-none"
-                  >
-                    {opt.label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+            return (
+              <Card key={group.role} className="border border-border shadow-sm">
+                <CardHeader className={`${group.bg} border-b py-4`}>
+                  <CardTitle className={`text-base font-bold flex items-center gap-2 text-${group.color}`}>
+                    <Icon className={`w-4 h-4 text-${group.color.split('-')[0]}-500`} /> {group.title} Columns
+                  </CardTitle>
+                  <CardDescription>Select columns for {group.title} leaderboard</CardDescription>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-3">
+                    {options.length === 0 && <p className="text-xs text-muted-foreground">No active metrics found.</p>}
+                    {options.map((opt) => (
+                      <div key={opt.key as string} className="flex items-center space-x-3 py-1">
+                        <Checkbox
+                          id={`${group.role}-${opt.key as string}`}
+                          checked={((draft && draft[group.role]) || []).includes(opt.key as string)}
+                          onCheckedChange={() => handleToggle(group.role, opt.key as string)}
+                        />
+                        <label
+                          htmlFor={`${group.role}-${opt.key as string}`}
+                          className="text-sm font-semibold text-foreground cursor-pointer select-none"
+                        >
+                          {opt.label || String(opt.key)}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          } catch (err) {
+            console.error("Error rendering group:", group.role, err);
+            return <div key={group.role} className="text-red-500 text-xs">Error loading {group.role}</div>;
+          }
+        })}
       </div>
     </div>
   );
