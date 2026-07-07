@@ -63,7 +63,8 @@ export function LeaderboardConfig() {
     { id: "referrals", label: "Pivots" },
     { id: "emailsResolved", label: "Emails/Texts" },
     { id: "policyReviews", label: "Policy Reviews" },
-    { id: "premium", label: "Premium ($)" }
+    { id: "premium", label: "Premium ($)" },
+    { id: "transfers", label: "Transfers" }
   ];
 
   return (
@@ -142,13 +143,13 @@ export function LeaderboardConfig() {
           </CardContent>
         </Card>
 
-        {/* Probation Config */}
+        {/* Training Config */}
         <Card className="border border-border shadow-sm">
           <CardHeader className="bg-indigo-50/50 border-b py-4">
             <CardTitle className="text-base font-bold flex items-center gap-2 text-indigo-600">
-              <Users className="w-4 h-4 text-indigo-500" /> Probation Agents Columns
+              <Users className="w-4 h-4 text-indigo-500" /> Training Agents Columns
             </CardTitle>
-            <CardDescription>Select columns for Probation leaderboard</CardDescription>
+            <CardDescription>Select columns for Training leaderboard</CardDescription>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
             <div className="space-y-3">

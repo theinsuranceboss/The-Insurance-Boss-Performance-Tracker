@@ -8,7 +8,6 @@ export function generateReps(): Rep[] {
   return [
     { id: "rep-jess", name: "Jess", role: "sales", team: "Sales", password: "password" },
     { id: "rep-melissa", name: "Melissa", role: "service", team: "Service", password: "password" },
-    { id: "rep-jayden", name: "Jayden", role: "sales", team: "Sales", password: "password" },
     { id: "rep-ashlee", name: "Ashlee", role: "sales", team: "Sales", password: "password" },
     { id: "rep-auna", name: "Auna", role: "sales", team: "Sales", password: "password" },
     { id: "rep-jenn", name: "Jennifer", role: "service", team: "Service", password: "password" },

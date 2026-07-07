@@ -22,7 +22,7 @@ export function CustomMetricsManager() {
     name: "",
     description: "",
     target: "",
-    role: "sales" as "sales" | "service",
+    role: "sales" as "sales" | "service" | "probation",
     categories: [] as ("activity" | "conversion" | "production")[],
     dashboardSection: "main",
     visibility: ["daily", "weekly", "monthly"] as ("daily" | "weekly" | "monthly")[]
@@ -44,6 +44,11 @@ export function CustomMetricsManager() {
       { id: "main", label: "Top Dashboard" },
       { id: "secondary", label: "Service Performance Metrics" },
       { id: "outreach", label: "Service & Outreach" },
+      { id: "custom", label: "Custom Square Section" }
+    ],
+    probation: [
+      { id: "main", label: "Top Dashboard" },
+      { id: "secondary", label: "Training Performance Metrics" },
       { id: "custom", label: "Custom Square Section" }
     ]
   };
@@ -167,7 +172,8 @@ export function CustomMetricsManager() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="sales">Sales</SelectItem>
-                      <SelectItem value="service">Service</SelectItem>
+                      <SelectItem value="service">CX-Pro</SelectItem>
+                      <SelectItem value="probation">Training Agents</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -261,9 +267,9 @@ export function CustomMetricsManager() {
                             <h4 className="font-bold text-sm capitalize">{(metric.name || "").replace(/_/g, " ")}</h4>
                             <span className={cn(
                               "text-[10px] uppercase font-black px-1.5 py-0.5 rounded",
-                              metric.role === "sales" ? "bg-blue-100 text-blue-700" : "bg-purple-100 text-purple-700"
+                              metric.role === "sales" ? "bg-blue-100 text-blue-700" : metric.role === "service" ? "bg-purple-100 text-purple-700" : "bg-orange-100 text-orange-700"
                             )}>
-                              {metric.role}
+                              {metric.role === "probation" ? "Training" : metric.role}
                             </span>
                           </div>
                           <p className="text-xs text-muted-foreground line-clamp-1">{metric.description}</p>
@@ -287,12 +293,12 @@ export function CustomMetricsManager() {
                               <Select 
                                 value={metric.role} 
                                 onValueChange={(val) => {
-                                  const updates: Partial<CustomMetric> = { role: val as "sales" | "service" };
-                                  if (val === "sales" && metric.dashboardSection === "outreach") {
+                                  const updates: Partial<CustomMetric> = { role: val as "sales" | "service" | "probation" };
+                                  if (val !== "service" && metric.dashboardSection === "outreach") {
                                     updates.dashboardSection = "main";
                                   }
                                   updateCustomMetric(metric.id, updates);
-                                  toast.success(`Role for ${metric.name} updated to ${val === "sales" ? "Sales" : "CX-Pro"}!`);
+                                  toast.success(`Role for ${metric.name} updated to ${val === "sales" ? "Sales" : val === "service" ? "CX-Pro" : "Training"}!`);
                                 }}
                               >
                                 <SelectTrigger className="h-8 text-[11px] w-[90px] font-bold">
@@ -301,6 +307,7 @@ export function CustomMetricsManager() {
                                 <SelectContent>
                                   <SelectItem value="sales">Sales</SelectItem>
                                   <SelectItem value="service">CX-Pro</SelectItem>
+                                  <SelectItem value="probation">Training</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
@@ -320,7 +327,7 @@ export function CustomMetricsManager() {
                                 <SelectContent>
                                   <SelectItem value="main">Top Dashboard</SelectItem>
                                   <SelectItem value="secondary">
-                                    {metric.role === "sales" ? "Sales Performance Metrics" : "Service Performance Metrics"}
+                                    {metric.role === "sales" ? "Sales Performance Metrics" : metric.role === "service" ? "Service Performance Metrics" : "Training Performance Metrics"}
                                   </SelectItem>
                                   {metric.role === "service" && <SelectItem value="outreach">Service & Outreach</SelectItem>}
                                   <SelectItem value="custom">Custom Square Section</SelectItem>

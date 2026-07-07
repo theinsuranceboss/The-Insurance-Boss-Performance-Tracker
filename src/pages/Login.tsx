@@ -171,7 +171,7 @@ export default function Login() {
                       </SelectGroup>
                       <SelectSeparator />
                       <SelectGroup>
-                        <SelectLabel>Probation Agents</SelectLabel>
+                        <SelectLabel>Training Agents</SelectLabel>
                         {reps.filter(r => r.role === 'probation').map(r => (
                           <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
                         ))}

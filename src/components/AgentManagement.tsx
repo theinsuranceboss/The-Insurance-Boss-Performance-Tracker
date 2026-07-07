@@ -136,7 +136,7 @@ export function AgentManagement() {
                       <SelectContent>
                         <SelectItem value="sales">Sales</SelectItem>
                         <SelectItem value="service">CX-Pro</SelectItem>
-                        <SelectItem value="probation">Probation</SelectItem>
+                        <SelectItem value="probation">Training</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -220,7 +220,7 @@ export function AgentManagement() {
                 <SelectItem value="all">All Roles</SelectItem>
                 <SelectItem value="sales">Sales Only</SelectItem>
                 <SelectItem value="service">CX-Pro Only</SelectItem>
-                <SelectItem value="probation">Probation Only</SelectItem>
+                <SelectItem value="probation">Training Only</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -252,7 +252,7 @@ export function AgentManagement() {
             <span className="font-bold text-foreground">
               {reps.filter((r) => r.role === "probation").length}
             </span>{" "}
-            Probation
+            Training
           </span>
         </div>
 
@@ -300,7 +300,7 @@ export function AgentManagement() {
                           ) : (
                             <Headphones className="w-3 h-3" />
                           )}
-                          {rep.role === "service" ? "CX-Pro" : rep.role === "sales" ? "Sales" : rep.role === "probation" ? "Probation" : rep.role}
+                          {rep.role === "service" ? "CX-Pro" : rep.role === "sales" ? "Sales" : rep.role === "probation" ? "Training" : rep.role}
                         </Badge>
                       </div>
                     </div>

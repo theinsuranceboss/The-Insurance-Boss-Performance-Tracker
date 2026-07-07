@@ -488,8 +488,8 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
           <AccordionTrigger className="px-5 py-4 hover:no-underline font-semibold text-md text-primary uppercase tracking-wider">Call Metrics</AccordionTrigger>
           <AccordionContent className="px-5 pb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              {numField("Ricochet Calls", "Total ricochet auto-dials.", "ricochetCalls", true)}
-              {numField("RingCentral Calls", "Total manual dials.", "ringCentralCalls", true)}
+              {numField(rep?.role === "probation" ? "Total Calls" : "Ricochet Calls", rep?.role === "probation" ? "All calls made today." : "Total ricochet auto-dials.", "ricochetCalls", true)}
+              {rep?.role !== "probation" && numField("RingCentral Calls", "Total manual dials.", "ringCentralCalls", true)}
 
               {rep?.role === "service" && (
                 <>
@@ -498,8 +498,8 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
                 </>
               )}
 
-              {numField("Ricochet Talk Time", "Mins in Ricochet.", "ricochetTalkTime", true)}
-              {numField("RingCentral Talk Time", "Mins in RingCentral.", "ringCentralTalkTime", true)}
+              {numField(rep?.role === "probation" ? "Total Talk Time" : "Ricochet Talk Time", rep?.role === "probation" ? "Total minutes of talk time." : "Mins in Ricochet.", "ricochetTalkTime", true)}
+              {rep?.role !== "probation" && numField("RingCentral Talk Time", "Mins in RingCentral.", "ringCentralTalkTime", true)}
 
               {rep?.role === "service" && (
                 <>
@@ -508,25 +508,31 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
                 </>
               )}
 
+              {rep?.role === "probation" && numField("Total Transfers", "Transfers received or made.", "telemarketerTransfers", true)}
+
               {rep?.role === "sales" && numField("Inbound Transfer", "Inbound transfers received.", "inboundTransfer")}
 
-              <div className="col-span-1 md:col-span-2 grid grid-cols-2 gap-4 mt-2 mb-2">
-                <div className="space-y-1 p-3 bg-muted/50 rounded-md border border-primary/10">
-                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Ricochet (Calls + Talk Time)</Label>
-                  <p className="text-2xl font-mono font-black text-primary">{Number(values.ricochetCalls) + Number(values.ricochetTalkTime)}</p>
-                </div>
-                <div className="space-y-1 p-3 bg-muted/50 rounded-md border border-primary/10">
-                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total RingCentral (Calls + Talk Time)</Label>
-                  <p className="text-2xl font-mono font-black text-primary">{Number(values.ringCentralCalls) + Number(values.ringCentralTalkTime)}</p>
-                </div>
-              </div>
+              {rep?.role !== "probation" && (
+                <>
+                  <div className="col-span-1 md:col-span-2 grid grid-cols-2 gap-4 mt-2 mb-2">
+                    <div className="space-y-1 p-3 bg-muted/50 rounded-md border border-primary/10">
+                      <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Ricochet (Calls + Talk Time)</Label>
+                      <p className="text-2xl font-mono font-black text-primary">{Number(values.ricochetCalls) + Number(values.ricochetTalkTime)}</p>
+                    </div>
+                    <div className="space-y-1 p-3 bg-muted/50 rounded-md border border-primary/10">
+                      <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total RingCentral (Calls + Talk Time)</Label>
+                      <p className="text-2xl font-mono font-black text-primary">{Number(values.ringCentralCalls) + Number(values.ringCentralTalkTime)}</p>
+                    </div>
+                  </div>
 
-              <div className="col-span-1 md:col-span-2 grid grid-cols-1 gap-4 mt-2">
-                <div className="space-y-1 p-3 bg-muted rounded-md border border-primary/5">
-                  <Label className="text-xs font-semibold text-muted-foreground">Contact Rate</Label>
-                  <p className="text-2xl font-mono font-bold text-primary">{contactRate}%</p>
-                </div>
-              </div>
+                  <div className="col-span-1 md:col-span-2 grid grid-cols-1 gap-4 mt-2">
+                    <div className="space-y-1 p-3 bg-muted rounded-md border border-primary/5">
+                      <Label className="text-xs font-semibold text-muted-foreground">Contact Rate</Label>
+                      <p className="text-2xl font-mono font-bold text-primary">{contactRate}%</p>
+                    </div>
+                  </div>
+                </>
+              )}
               {renderCustomFields("activity")}
             </div>
           </AccordionContent>
@@ -536,7 +542,11 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
           <AccordionTrigger className="px-5 py-4 hover:no-underline font-semibold text-md text-primary uppercase tracking-wider">Production & Quoting</AccordionTrigger>
           <AccordionContent className="px-5 pb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              {rep?.role === "sales" ? (
+              {rep?.role === "probation" ? (
+                <>
+                  {numField("Total Quotes", "Total quotes delivered today.", "allstateLobQuoted", true)}
+                </>
+              ) : rep?.role === "sales" ? (
                 <>
                   {numField("Items Sold", "Production items.", "allstateItemsSold")}
                   {numField("Policies Bound", "Number of policies bound.", "allstatePoliciesBound")}
@@ -559,6 +569,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
               )}
               {renderCustomFields("production")}
             </div>
+            {rep?.role !== "probation" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               <div className="space-y-1">
                 <Label className="text-sm font-semibold text-primary">Lines / Household (Editable)</Label>
@@ -585,6 +596,7 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
                 <p className="text-2xl font-mono font-bold text-primary">{quoteToClose}%</p>
               </div>
             </div>
+            )}
           </AccordionContent>
         </AccordionItem>
 
@@ -597,7 +609,8 @@ export function DailyInputForm({ reps, submittedReps = [], onSubmit, onUpdate }:
                 {numField("Customer Saves", "Saves processed.", "customerSaves")}
 
                 {numField("Renewal Reviews", "Renewal follow-ups.", "renewalReviews")}
-                {numField("Proactive Referrals", "Referral success guide.", "proactiveReferrals")}
+                {numField("Pivots", "Referral success guide.", "proactiveReferrals")}
+                {numField("Onboarding", "Onboarding calls/tasks.", "onboarding")}
 
                 {numField("Emails Resolved", "Inbox management.", "emailsResolved")}
                 {numField("Google Reviews", "Five star reviews.", "googleReviews")}

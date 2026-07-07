@@ -88,7 +88,7 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
           <p className="text-base font-semibold truncate">{p.rep.name}</p>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-              {p.rep.role === "service" ? "CX-Pro" : p.rep.role === "sales" ? "Sales" : p.rep.role === "probation" ? "Probation" : p.rep.role}
+              {p.rep.role === "service" ? "CX-Pro" : p.rep.role === "sales" ? "Sales" : p.rep.role === "probation" ? "Training" : p.rep.role}
             </span>
             <span className="text-xs text-muted-foreground">•</span>
             {getAgentStatusBadge(p)}
@@ -196,18 +196,18 @@ export function Leaderboard({ data, sortBy, viewMode = "daily", categorized = fa
           </CardContent>
         </Card>
 
-        {/* Probation Section */}
+        {/* Training Section */}
         <Card className="border border-border shadow-sm">
           <CardHeader className="pb-3 px-6 bg-gradient-to-r from-muted/50 to-muted/10 border-b">
             <CardTitle className="flex items-center gap-2 text-md font-bold text-indigo-600">
               <Trophy className="w-5 h-5 text-indigo-500" />
-              Probation Agents
+              Training Agents
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y divide-border">
               {probationAgents.length === 0 ? (
-                <p className="text-sm text-muted-foreground p-6 text-center">No active Probation agents.</p>
+                <p className="text-sm text-muted-foreground p-6 text-center">No active Training agents.</p>
               ) : (
                 probationAgents.map((p, i) => renderAgentRow(p, i, "probation"))
               )}

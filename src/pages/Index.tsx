@@ -393,7 +393,7 @@ export default function Index() {
                     <SelectItem value="all">All Roles</SelectItem>
                     <SelectItem value="sales">Sales</SelectItem>
                     <SelectItem value="service">CX-Pro</SelectItem>
-                    <SelectItem value="probation">Probation</SelectItem>
+                    <SelectItem value="probation">Training</SelectItem>
                   </SelectContent>
                 </Select>
                 

@@ -85,7 +85,7 @@ export function RepDetail({
   } = perf || {};
 
   const effectiveRole = rep.role === "probation" ? (rep.team && rep.team.toLowerCase().includes("sales") ? "sales" : "service") : rep.role;
-  const displayRole = rep.role === "service" ? "CX-Pro" : rep.role === "sales" ? "Sales" : rep.role === "probation" ? "Probation" : rep.role;
+  const displayRole = rep.role === "service" ? "CX-Pro" : rep.role === "sales" ? "Sales" : rep.role === "probation" ? "Training" : rep.role;
   const repAccountability = useAppStore(state => state.accountabilityLog[rep.id]) || [];
 
   const clientActivityLogs = (clientActivityLogsMap || {})[rep.id] || [];
@@ -600,6 +600,13 @@ export function RepDetail({
     if (!isBaseDisabled("lifeReferrals") && getSection("lifeReferrals") === "main") heroKPIs.push({ label: "Life Referrals", value: displayMetrics.lifeReferrals || 0, icon: <Heart className="w-5 h-5" /> });
     if (!isBaseDisabled("allstateQuotedHHs") && getSection("allstateQuotedHHs") === "main") heroKPIs.push({ label: "Quoted HHs", value: displayMetrics.allstateQuotedHHs || 0, icon: <Users className="w-5 h-5" />, target: 1 });
     if (!isBaseDisabled("clientReferrals") && getSection("clientReferrals") === "main") heroKPIs.push({ label: "Client Referral", value: displayMetrics.clientReferrals || 0, icon: <Users className="w-5 h-5" />, target: 1 });
+  } else if (rep.role === "probation") {
+    // Training View Logic (Only requested metrics)
+    const getSection = (id: string) => baseMetricsSections[`probation-${id}`] || "main";
+    if (!isBaseDisabled("talkTimeMinutes") && getSection("talkTimeMinutes") === "main") heroKPIs.push({ label: "Talk Time", value: displayMetrics.talkTimeMinutes || 0, suffix: "m", icon: <Clock className="w-5 h-5" /> });
+    if (!isBaseDisabled("dials") && getSection("dials") === "main") heroKPIs.push({ label: "Total Calls", value: displayMetrics.dials || 0, icon: <Phone className="w-5 h-5" /> });
+    if (!isBaseDisabled("quotes") && getSection("quotes") === "main") heroKPIs.push({ label: "Quotes", value: displayMetrics.quotes || 0, icon: <FileText className="w-5 h-5" /> });
+    if (!isBaseDisabled("transfers") && getSection("transfers") === "main") heroKPIs.push({ label: "Transfers", value: displayMetrics.transfers || 0, icon: <Target className="w-5 h-5" /> });
   } else {
     // Sales View Logic
     const getSection = (id: string) => baseMetricsSections[`sales-${id}`] || "main";
@@ -964,7 +971,7 @@ export function RepDetail({
                     {!isBaseDisabled("dials") && <KPICard label="Total Calls" value={displayMetrics.dials} icon={<Phone />} target={benchmarks[effectiveRole]?.dials * multiplier || 0} status={getKpiStatus(displayMetrics.dials, benchmarks[effectiveRole]?.dials * multiplier || 0)} />}
                     {!isBaseDisabled("talkTimeMinutes") && <KPICard label="Total Talk Time" value={displayMetrics.talkTimeMinutes} suffix="m" icon={<Clock />} target={benchmarks[effectiveRole]?.talkTime * multiplier || 0} status={getKpiStatus(displayMetrics.talkTimeMinutes, benchmarks[effectiveRole]?.talkTime * multiplier || 0)} />}
 
-                    {effectiveRole === "sales" ? (
+                    {rep.role !== "probation" && effectiveRole === "sales" && (
                       <>
                         {["contacts", "allstatePoliciesBound", "ivantageLinesQuoted", "ivantageSold", "endorsements", "retention", "crossSells", "appointments", "shows", "itemsPerPolicy", "saves", "transfers", "lifeReferrals", "googleReviews", "clientReferralReceived", "premium", "ricochetCalls", "ringCentralCalls", "ricochetTalkTime", "ringCentralTalkTime"].map(id => {
                            const section = baseMetricsSections[`sales-${id}`] || "secondary";
@@ -974,7 +981,9 @@ export function RepDetail({
                            return null;
                         })}
                       </>
-                    ) : (
+                    )}
+                    
+                    {rep.role !== "probation" && effectiveRole === "service" && (
                       <>
                         {["dials", "inboundCalls", "outboundCalls", "emailsResolved", "talkTimeMinutes", "policyReviews", "allstateItemsSold", "premium", "ricochetCalls", "ringCentralCalls", "ricochetTalkTime", "ringCentralTalkTime"].map(id => {
                            const section = baseMetricsSections[`service-${id}`] || "secondary";
@@ -1003,18 +1012,19 @@ export function RepDetail({
                   </div>
               </div>
 
-              {effectiveRole === "service" && (
+              {rep.role !== "probation" && effectiveRole === "service" && (
               <div>
                 <h3 className="text-xs font-bold uppercase text-muted-foreground mb-3 flex items-center gap-2">
                   <Target className="w-4 h-4 text-primary" /> Service Metrics (Path C Components)
                 </h3>
                   <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                     {[
-                      { label: "Proactive Referrals", key: "proactiveReferrals", icon: <HeartHandshake />, goal: 3 },
+                      { label: "Pivots", key: "proactiveReferrals", icon: <HeartHandshake />, goal: 3 },
                       { label: "Customer Saves", key: "customerSaves", icon: <ShieldCheck />, goal: 5 },
                       { label: "Renewal Reviews", key: "renewalReviews", icon: <RefreshCw />, goal: 2 },
                       { label: "Google Reviews", key: "googleReviews", icon: <Star /> },
                       { label: "Life Referrals", key: "lifeReferrals", icon: <Heart /> },
+                      { label: "Onboarding", key: "onboarding", icon: <Users /> },
                       { label: "Cancel Rewrites", key: "cancelRewritePolicies", icon: <RefreshCw className="text-rose-500" /> },
                     ].map((m) => (
                       <KPICard

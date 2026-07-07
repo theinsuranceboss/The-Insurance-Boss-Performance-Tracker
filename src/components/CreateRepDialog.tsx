@@ -127,7 +127,7 @@ export function CreateRepDialog() {
                     value={agentRole}
                     onValueChange={(v) => {
                       setAgentRole(v as RepRole);
-                      setAgentTeam(v === "sales" ? "Sales" : v === "service" ? "CX-Pro" : "Probation");
+                      setAgentTeam(v === "sales" ? "Sales" : v === "service" ? "CX-Pro" : "Training");
                     }}
                   >
                     <SelectTrigger id="agent-role" className="bg-background border-border">
@@ -136,7 +136,7 @@ export function CreateRepDialog() {
                     <SelectContent>
                       <SelectItem value="sales">Sales</SelectItem>
                       <SelectItem value="service">CX-Pro</SelectItem>
-                      <SelectItem value="probation">Probation</SelectItem>
+                      <SelectItem value="probation">Training</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

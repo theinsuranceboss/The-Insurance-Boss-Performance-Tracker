@@ -113,7 +113,7 @@ export function RecycleBin() {
                             ) : (
                               <Headphones className="w-2.5 h-2.5" />
                             )}
-                            {rep.role === "service" ? "CX-Pro" : rep.role === "sales" ? "Sales" : rep.role === "probation" ? "Probation" : rep.role}
+                            {rep.role === "service" ? "CX-Pro" : rep.role === "sales" ? "Sales" : rep.role === "probation" ? "Training" : rep.role}
                           </Badge>
                         ) : null}
                         <Badge

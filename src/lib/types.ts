@@ -35,7 +35,7 @@ export interface CustomMetric {
   name: string;
   description: string;
   target: number;
-  role: "sales" | "service";
+  role: "sales" | "service" | "probation";
   categories: ("activity" | "conversion" | "production")[];
   dashboardSection: string;
   visibility?: ("daily" | "weekly" | "monthly")[];

@@ -312,7 +312,7 @@ export const useAppStore = create<AuthState & AppSettingsState>()(
       leaderboardVisibility: {
         sales: ['binds', 'quotes', 'talkTime', 'dials'],
         service: ['talkTime', 'dials', 'emailsResolved', 'referrals'],
-        probation: []
+        probation: ['talkTime', 'dials', 'quotes', 'transfers']
       },
       updateLeaderboardVisibility: (category, columns) => set((state) => {
         const updated = {
