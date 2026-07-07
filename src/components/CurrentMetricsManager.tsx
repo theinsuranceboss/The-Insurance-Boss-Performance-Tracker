@@ -60,6 +60,12 @@ export function CurrentMetricsManager() {
     { id: "renewalReviews", name: "Renewal Reviews", role: "service", icon: <RefreshCw className="w-4 h-4" /> },
     { id: "workingTime", name: "Working Time", role: "service", icon: <Clock className="w-4 h-4" /> },
     { id: "successDay", name: "Success Day", role: "service", icon: <Target className="w-4 h-4" /> },
+
+    // Training Metrics
+    { id: "dials", name: "Total Calls", role: "probation", icon: <Phone className="w-4 h-4" /> },
+    { id: "talkTimeMinutes", name: "Talk Time", role: "probation", icon: <Clock className="w-4 h-4" /> },
+    { id: "quotes", name: "Quotes", role: "probation", icon: <FileText className="w-4 h-4" /> },
+    { id: "telemarketerTransfers", name: "Transfers", role: "probation", icon: <Target className="w-4 h-4" /> },
   ];
 
   const activeCustom = customMetrics.filter(m => !m.isDeleted);
@@ -77,7 +83,9 @@ export function CurrentMetricsManager() {
 
     const sectionLabels = metric.role === "sales" 
       ? { main: "Top Dashboard", secondary: "Sales Performance Metrics", custom: "Custom Square Section" }
-      : { main: "Top Dashboard", secondary: "Service Performance Metrics", outreach: "Service & Outreach", custom: "Custom Square Section" };
+      : metric.role === "probation"
+        ? { main: "Top Dashboard", secondary: "Training Performance Metrics", custom: "Custom Square Section" }
+        : { main: "Top Dashboard", secondary: "Service Performance Metrics", outreach: "Service & Outreach", custom: "Custom Square Section" };
 
     const handleVisibilityToggle = (vis: "daily" | "weekly" | "monthly") => {
       const newVisibility = currentVisibility.includes(vis)
@@ -231,7 +239,7 @@ export function CurrentMetricsManager() {
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-8">
+      <div className="grid lg:grid-cols-3 gap-8">
         {/* Sales Dashboard Metrics */}
         <Card className="border-border shadow-sm overflow-hidden">
           <CardHeader className="bg-blue-50/50 border-b py-4">
@@ -258,6 +266,21 @@ export function CurrentMetricsManager() {
             <div className="divide-y divide-border">
               {baseMetrics.filter(m => m.role === "service").map(m => renderMetricRow(m, false))}
               {activeCustom.filter(m => m.role === "service").map(m => renderMetricRow(m, true))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Training Dashboard Metrics */}
+        <Card className="border-border shadow-sm overflow-hidden">
+          <CardHeader className="bg-emerald-50/50 border-b py-4">
+            <CardTitle className="text-lg flex items-center gap-2 text-emerald-800">
+              <Target className="w-5 h-5" /> Training Dashboard
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-border">
+              {baseMetrics.filter(m => m.role === "probation").map(m => renderMetricRow(m, false))}
+              {activeCustom.filter(m => m.role === "probation").map(m => renderMetricRow(m, true))}
             </div>
           </CardContent>
         </Card>

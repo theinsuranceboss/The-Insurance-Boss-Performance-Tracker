@@ -373,7 +373,8 @@ export function AgentMetrics() {
                 <SelectContent>
                   <SelectItem value="all">All Roles</SelectItem>
                   <SelectItem value="sales">Sales</SelectItem>
-                  <SelectItem value="service">Service</SelectItem>
+                  <SelectItem value="service">CX-Pro</SelectItem>
+                  <SelectItem value="probation">Training</SelectItem>
                 </SelectContent>
               </Select>
             </div>
